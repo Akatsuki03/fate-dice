@@ -289,7 +289,7 @@ body.instant *,body.instant :before,body.instant :after{animation:none!important
     <symbol id="d8" viewBox="0 0 40 42"><path d="M20 1 37 24 20 41 3 24ZM3 24h34M20 1l-8 23 8 17 8-17Z"/></symbol>
     <symbol id="d10" viewBox="0 0 40 42"><path d="M20 1 37.5 17v7L20 41 2.5 24v-7ZM20 1 9 23l11 6 11-6Zm0 40V29M2.5 17 9 23l-6.5 1M37.5 17 31 23l6.5 1"/></symbol>
     <symbol id="d12" viewBox="0 0 40 42"><path d="M20 1 32 5l7 12-3 14-10 8H14L4 31 1 17 8 5ZM20 8 7 18l5 14h16l5-14ZM20 1v7M1 17l6 1M33 18l6-1M4 31l8 1 2 7M36 31l-8 1-2 7M8 5 7 18M32 5l1 13"/></symbol>
-    <symbol id="d100" viewBox="0 0 44 42"><path d="m2 15 13-12 12 11-12 17-13-11Zm13-12-8 15 8 4 7-5ZM7 18l-5 2m13 2v9M27 14l-5 3m1-5 6-3 13 12v5L29 39l-12-9m12-21-2 6m-7 12 9 4 8-6-8-16m0 22v8m8-14 5 1"/></symbol>
+    <symbol id="d100" viewBox="0 0 42 42"><path d="M21 1.5 31 4 38 11.5 41 21 38 31 31 38 21 40.5 11 38 4 31 1 21 4 11.5 11 4ZM21 10l10 6v11l-10 5-10-5V16ZM21 10V5l-10-1m10 1 10-1m0 12 5-3 2-1.5M36 13l-5-9m5 9 5 8-5 8-5-2m5 2-5 9m5-9 2 2m-17 1v5l10 1m-10-1-10 1m0-11-5 2-2 2m2-2 5 9m-5-9-5-8 5-8 5 3m-5-3 5-9m-5 9-2-1.5"/></symbol>
   </defs>
 </svg>
 <div class="landscape" aria-hidden="true">
@@ -369,7 +369,7 @@ body.instant *,body.instant :before,body.instant :after{animation:none!important
   <form id="formulaForm" class="inside" novalidate>
     <label for="formula">掷骰公式</label>
     <input id="formula" autofocus maxlength="120" placeholder="例如 2D6+3" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="formulaError">
-    <div class="presets"><button type="button">1D2</button><button type="button">1D10</button><button type="button">1D100</button><button type="button">3D6+2</button><button type="button">4D6KH3</button></div>
+    <div class="presets"><button type="button">1D2</button><button type="button">1D10</button><button type="button">1D99</button><button type="button">1D100</button><button type="button">3D6+2</button><button type="button">4D6KH3</button></div>
     <p>可以将多组骰子相加减，如 1D20+1D4-2。<br>4D6KH3 表示掷四颗六面骰，取最高三颗之和。取最低用 KL。</p>
     <p id="formulaError" class="error" role="alert"></p>
     <div class="dialog-actions"><button class="secondary" type="submit" value="use">应用公式</button><button class="primary" type="submit" value="roll">直接掷骰</button></div>
@@ -397,7 +397,7 @@ body.instant *,body.instant :before,body.instant :after{animation:none!important
     <label class="volume">掷骰音量<input type="range" id="volume" min="0" max="100" step="5"><output for="volume" id="level"></output></label>
     <label class="toggle"><input type="checkbox" id="instant">快速出结果，关闭掷骰动画</label>
     <h3>自由掷骰</h3><p>选面数、数量和修正值，再点骰子或“掷骰”。例如 2D6+3 是掷两颗六面骰后加 3。点“自定义”可以输入 1D2、1D37 或组合公式。每次最多 100 颗，每颗 2 到 10000 面。</p>
-    <h3>百分骰 D100</h3><p>左边读十位，右边读个位。比如 40 和 7 是 47，00 和 7 是 7，只有 00 和 0 代表 100。骰面始终是原始点数，修正值只计入合计。骰子太多时仅展示部分，点结果可看全部。</p>
+    <h3>百面骰与自定义骰</h3><p>D10 直接读 1 到 10，D100 用一颗百面骰显示 1 到 100。只有 D2 显示为硬币。输入 1D99 会得到一颗 99 面骰。超过 128 面时会简化造型，抽取范围不变。骰面显示原始点数，修正值只计入合计。点结果可看每颗骰子的点数。</p>
     <h3>跑团检定</h3><p>普通掷一次 D20，优势掷两次取高，劣势取低。选中的骰面为 20 或 1 时，直接判大成功或大失败。其余情况加上修正值，达到难度即成功。</p>
     <h3>安科推演</h3><p>每行一个选项，默认等概率。想改变概率，可以把第一行写成“1-9 遇到旅人”，第二行写成“10 巨龙现身”。这会掷 1D10，后者有十分之一的机会。点“复制选项表”可将问题、选项和当次结果一起贴到帖子里。</p>
     <h3>查看与分享</h3><p>未掷时骰子仅作展示。点结果可查看明细，点复制图标可把结果粘贴到群聊。不同访客不共享记录。</p>
@@ -533,17 +533,10 @@ const Dice = (() => {
     return {total,dice:[{sides:plan.sides,value:total}],formula,choice:chosen.label,question,details,text:(question?question+'\n':'')+details};
   }
 
-  // One logical D100 roll, two physical D10s. Modifiers never enter the face values.
-  function faces({sides,value,kept=true}) {
-    if(sides!==100) return [{sides,label:String(value),kept,kind:'plain'}];
-    const pair=String(value%100).padStart(2,'0');
-    return [{sides:10,label:pair[0]+'0',kept,kind:'tens'},
-            {sides:10,label:pair[1],kept,kind:'ones'}];
-  }
   function preview(plan) {
     return plan.parts.flatMap(({sides,n})=>Array.from({length:n||0},()=>({sides,value:sides})));
   }
-  return {roll, signed, parse, evaluate, check, table, decide, faces, preview};
+  return {roll, signed, parse, evaluate, check, table, decide, preview};
 })();
 
 // Kenney Casino Audio (CC0): https://kenney.nl/assets/casino-audio
@@ -615,7 +608,86 @@ const Sound = (()=>{
   return {begin,hit,configure,stop};
 })();
 
-// A single mesh and a fixed label per face throughout the throw, including the last frame.
+// 球面上的切平面围出晶体。抽点和几何分开，骰面面积不影响概率。
+const Crystal = (()=>{
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const vector=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+
+  // D3 uses the three long faces. D5 and D7 also number both end caps.
+  function prism(type) {
+    const sides=type===7?5:3;
+    const verts=vector(sides*2,i=>[Math.cos(i*2*Math.PI/sides)*.8,i<sides?-.6:.6,Math.sin(i*2*Math.PI/sides)*.8]);
+    const faces=vector(sides,i=>{
+      const j=(i+1)%sides, a=(i+.5)*2*Math.PI/sides;
+      const normal=[Math.cos(a),0,Math.sin(a)],y=[0,1,0];
+      return {id:i,num:type-i,ids:[i,j,j+sides,i+sides],normal,x:cross(y,normal),y,center:normal.map(n=>n*.8*Math.cos(Math.PI/sides))};
+    });
+    for(const sign of [-1,1]) faces.push({id:faces.length,rim:type===3,cap:true,num:type===3?null:(sign<0?1:2),
+      ids:vector(sides,i=>i+(sign<0?0:sides)),center:[0,sign*.6,0],normal:[0,sign,0],x:[0,0,-sign],y:[-1,0,0]});
+    return {type,verts,faces};
+  }
+
+  // In the coordinates of a tangent plane intersect its current polygon with a half-plane.
+  function clip(poly,a,b,c) {
+    const out=[];
+    let prev=poly.at(-1), u=a*prev[0]+b*prev[1]-c;
+    for(const p of poly) {
+      const v=a*p[0]+b*p[1]-c;
+      if((u>0)!==(v>0)) {
+        const t=u/(u-v);
+        out.push([prev[0]+t*(p[0]-prev[0]),prev[1]+t*(p[1]-prev[1])]);
+      }
+      if(v<=0) out.push(p);
+      prev=p;u=v;
+    }
+    return out;
+  }
+
+  function jewel(count) {
+    const verts=[],index=new Map();
+    const directions=vector(count,i=>{
+      const z=1-(2*i+1)/count, r=Math.sqrt(1-z*z),angle=i*Math.PI*(3-Math.sqrt(5));
+      const x=[-Math.sin(angle),Math.cos(angle),0];
+      const normal=[x[1]*r,-x[0]*r,z];
+      return {normal,x,y:cross(normal,x)};
+    });
+    function vertex(v) {
+      const key=v.map(n=>Math.round(n*1e7)).join(',');
+      if(!index.has(key)){index.set(key,verts.length);verts.push(v);}
+      return index.get(key);
+    }
+    // Spread consecutive numbers across the sphere. A coprime stride visits
+    // every number exactly once, also for composite side counts such as 100.
+    const gcd=(a,b)=>b?gcd(b,a%b):a;
+    let stride=Math.ceil(count*.319);
+    while(gcd(stride,count)!==1) stride++;
+    const faces=directions.map(({normal,x,y},id)=>{
+      let poly=[[-8,-8],[8,-8],[8,8],[-8,8]];
+      for(let j=0;j<count;j++) {
+        if(id===j) continue;
+        const n=directions[j].normal;
+        poly=clip(poly,dot(n,x),dot(n,y),1-dot(n,normal));
+      }
+      const ids=poly.map(([a,b])=>vertex(normal.map((v,k)=>v+a*x[k]+b*y[k])));
+      const num=count-((count-1-id)*stride)%count;
+      return {id,num,ids,normal,x,y,center:normal};
+    });
+    const scale=1/Math.max(...verts.map(p=>Math.hypot(...p)));
+    for(const f of faces) f.center=f.normal.map(n=>n*scale);
+    return {type:count,faceted:true,verts:verts.map(p=>p.map(n=>n*scale)),faces};
+  }
+
+  // Only the visual complexity is capped. Never reduce the value modulo the mesh size.
+  function modelSize(sides) {return sides>128?72:sides;}
+  function digits(sides,value,count) {
+    const target=(value-1)%count;
+    return vector(count,i=>1+((value-1+Math.floor(((i-target+count)%count)*sides/count))%sides));
+  }
+  return {build:n=>[3,5,7].includes(n)?prism(n):jewel(n),modelSize,digits};
+})();
+
+// One physical die for each rolled value, from the initial pose to the final frame.
 const Art=(()=>{
   const gem=document.getElementById('gem'), ctx=gem.getContext('2d');
   const stone=document.getElementById('stone'), game=document.getElementById('game');
@@ -640,12 +712,13 @@ const Art=(()=>{
     return add(p,mul(add(mul(uv,q[3]),cross(u,uv)),2));
   }
   // Rotate the selected surface normal towards the camera, then align its text baseline.
-  function view({normal,x},sides) {
+  function view({normal,x,cap},sides) {
     const q=normal[2]<-.99999?[1,0,0,0]:unit([normal[1],-normal[0],0,1+normal[2]]);
     const axis=rotate(q,x);
     let target=product(rot([0,0,1],-Math.atan2(axis[1],axis[0])),q);
     if(sides===6) target=product(rot([.88,-1,0],.47),target);
     else if(sides===4) target=product(rot([1,.6,0],.14),target);
+    else if([3,5,7].includes(sides)) target=product(rot(cap?[.7,1,0]:[1,-.64,0],cap?.36:.49),target);
     return unit(target);
   }
   function interpolate(a,b,t) {
@@ -657,8 +730,13 @@ const Art=(()=>{
   }
   const meshes=new Map();
   function mesh(sides) {
-    const type=[4,6,8,10,12,20].includes(sides)?sides:2;
+    const type=Crystal.modelSize(sides);
     if(meshes.has(type)) return meshes.get(type);
+    if(![2,4,6,8,10,12,20].includes(type)) {
+      const custom=Crystal.build(type);
+      for(const f of custom.faces) f.q=view(f,type);
+      meshes.set(type,custom);return custom;
+    }
     const phi=(1+Math.sqrt(5))/2, vertices=[], polygons=[];
     if(type===2) {
       const n=32;
@@ -715,12 +793,7 @@ const Art=(()=>{
     }
     const result={type,verts,faces};meshes.set(type,result);return result;
   }
-  function label(die,n) {
-    if(die.kind==='tens') return String(n%10)+'0';
-    if(die.kind==='ones') return String(n%10);
-    if(die.sides!==die.model.type) return die.label;
-    return String(n);
-  }
+  const label=(die,n)=>String(die.numbers?die.numbers[n-1]:n);
   const project=([x,y,z])=>[x/(1-.115*z),y/(1-.115*z)];
   function outline(poly,center,k=1) {
     ctx.beginPath();
@@ -753,16 +826,14 @@ const Art=(()=>{
     const basis=t=>[(t[0]+o[0]*.115*t[2])*d,(t[1]+o[1]*.115*t[2])*d];
     const [ux,uy]=basis(u), [vx,vy]=basis(v);
     const light=Math.max(0,dot(n,fx.light));
-    const violet=die.kind==='ones';
     ctx.save();outline(poly,o);ctx.clip();
-    ctx.fillStyle=violet?'#251841':'#0b1532';ctx.fill();
+    ctx.fillStyle='#0b1532';ctx.fill();
     if(!face.rim && stone.naturalWidth) {
       ctx.save();ctx.transform(ux,uy,vx,vy,o[0],o[1]);ctx.rotate(face.id*1.13);
       ctx.drawImage(stone,-1,-1,2,2);ctx.restore();
     }
     const edge=Math.pow(1-Math.max(0,n[2]),2.1);
-    const shade=lighting(o[0]-.43,o[1]-.62,o[0]+.37,o[1]+.6,
-      violet?['#8e7bd783','#3a1a614d','#160831aa']:['#608ac550','#17255032','#0307208c']);
+    const shade=lighting(o[0]-.43,o[1]-.62,o[0]+.37,o[1]+.6,['#608ac550','#17255032','#0307208c']);
     ctx.fillStyle=shade;ctx.fill();
     ctx.fillStyle=`rgba(0,3,21,${Math.max(0,.59-light*.83-n[2]*.18)})`;ctx.fill();
     const reflection=light**5*.65+edge*.17;
@@ -781,7 +852,7 @@ const Art=(()=>{
       }
       outline(poly,o,.943);ctx.lineWidth=.0045;ctx.strokeStyle=`rgba(214,231,255,${.23+light*.43})`;ctx.stroke();
       const text=label(die,face.num);
-      const size=({2:.96,4:.8,6:.82,8:.68,10:.493,12:.59,20:.475})[die.model.type];
+      const size=face.cap?.69:({2:.96,3:.92,4:.8,5:.9,6:.82,7:.78,8:.68,10:.493,12:.59,20:.475})[die.model.type];
       ctx.transform(ux,uy,vx,vy,o[0],o[1]);
       ctx.translate(0,die.model.type===10?.026:die.model.type===20?.03:0);
       const facing=Math.max(0,n[2])**5;
@@ -802,9 +873,87 @@ const Art=(()=>{
     }
     ctx.restore();
   }
+  // A radial loupe gives the front face more space without swapping the mesh or
+  // drawing a second result over it. All faces still share the same vertices.
+  function drawCrystal(die,q,r,fx) {
+    const {type,verts,faces}=die.model;
+    const gain=1+Math.max(0,Math.sqrt(type/16)-1)*(fx.focus??1);
+    const vertices=verts.map(p=>{
+      const [x,y]=project(rotate(q,p));
+      const f=gain/Math.sqrt(1+(gain*gain-1)*(x*x+y*y));
+      return [x*f,y*f];
+    });
+    const silver=lighting(-.74,-.87,.61,.87,['#d8ecff','#c3d6f2','#7c83b7','#bccbff','#536c95']);
+    const large=type>24;
+    const baseAlpha=ctx.globalAlpha;
+    const shades=lighting(0,-1,.15,1,['#425a9c','#192049','#070d24']);
+    ctx.lineJoin='round';
+    for(const face of faces) {
+      const n=rotate(q,face.normal);
+      if(n[2]<=.115*dot(face.normal,face.center)) continue;
+      const poly=face.ids.map(i=>vertices[i]);
+      const o=mid(poly);
+      const facing=Math.pow(n[2],Math.max(5,type*.34));
+      const strength=Math.max(0,dot(n,fx.light));
+      const glow=Math.max(0,dot(n,[.65,-.28,.7]));
+      const front=face.id===die.front;
+      const accented=front && facing>.36;
+      outline(poly,o);ctx.fillStyle=shades;ctx.fill();
+      if(n[2]>.56 && stone.naturalWidth && r>39) {
+        ctx.save();ctx.clip();ctx.globalAlpha*=.48;
+        ctx.translate(...o);ctx.rotate(face.id*1.13);
+        ctx.drawImage(stone,-.85,-.85,1.7,1.7);ctx.restore();
+      }
+      ctx.fillStyle=`rgba(2,5,24,${.28+facing*.52})`;ctx.fill();
+      const changing=1+.18*Math.sin(face.id*8.87);
+      ctx.fillStyle=`rgba(172,212,255,${changing*strength**4*.76})`;ctx.fill();
+      ctx.fillStyle=`rgba(183,153,250,${changing*glow**8*.57})`;ctx.fill();
+      if(facing>.37 && stone.naturalWidth) {
+        ctx.save();ctx.clip();ctx.globalAlpha*=Math.min(.93,(facing-.37)*1.55);
+        ctx.drawImage(stone,o[0]-.82,o[1]-.82,1.64,1.64);ctx.restore();
+      }
+      ctx.lineWidth=large?.015:.021;ctx.strokeStyle='#0c102c';ctx.stroke();
+      ctx.lineWidth=large?.008:.011;ctx.strokeStyle=silver;
+      ctx.globalAlpha=baseAlpha*(.27+.67*n[2]);ctx.stroke();ctx.globalAlpha=baseAlpha;
+      if(n[2]<.4) continue;
+      if(facing>.15 || !large) {
+        ctx.save();ctx.clip();sheen(poly,o,n,fx,front);ctx.restore();
+      }
+      if(accented) {
+        ctx.lineWidth=.012;ctx.strokeStyle='#d9eaff';ctx.stroke();
+        outline(poly,o,.91);ctx.lineWidth=.005;ctx.strokeStyle='#b0c7feae';ctx.stroke();
+        if(fx.flash>0) {ctx.fillStyle=`rgba(134,182,255,${fx.flash*.27})`;ctx.fill();}
+      }
+      // Fit the lettering inside the actual projected polygon. Cull only illegible
+      // side engravings on small screens; the readable front is never omitted.
+      let radius=Infinity;
+      for(let j=0;j<poly.length;j++) {
+        const a=poly[j],b=poly[(j+1)%poly.length];
+        const dx=b[0]-a[0],dy=b[1]-a[1];
+        radius=Math.min(radius,Math.abs(dx*(a[1]-o[1])-dy*(a[0]-o[0]))/(Math.hypot(dx,dy)||1));
+      }
+      const text=label(die,face.num);
+      const size=Math.min(.87,radius*(1.07+.65*facing))*Math.min(1,2.08/text.length);
+      if(size*r<5.4 && !accented && facing<.3) continue;
+      const axis=rotate(q,face.x);
+      ctx.save();ctx.translate(...o);ctx.rotate(Math.atan2(axis[1],axis[0]));
+      const k=size/160;ctx.scale(k,k);
+      ctx.globalAlpha*=.29+.23*n[2]+.48*facing;
+      ctx.font='160px "Times New Roman",serif';ctx.textAlign='center';
+      if(accented && fx.flash>0) {
+        ctx.shadowBlur=Math.min(26,r*pixel*.13);ctx.shadowColor=`rgba(154,219,255,${fx.flash})`;
+      }
+      ctx.fillStyle=accented?'#fffef9':'#d4defb';
+      if(accented){ctx.lineWidth=1.8;ctx.strokeStyle='#f6f8ff';ctx.strokeText(text,0,52);}
+      ctx.fillText(text,0,52);
+      if(text==='6'||text==='9') ctx.fillRect(-21,66,42,3);
+      ctx.restore();
+    }
+  }
   function drawDie(die,q,x,y,r,fade,fx) {
-    const vertices=die.model.verts.map(p=>project(rotate(q,p)));
     ctx.save();ctx.translate(x,y);ctx.scale(r,r);ctx.globalAlpha=fade;
+    if(die.model.faceted) {drawCrystal(die,q,r,fx);ctx.restore();return;}
+    const vertices=die.model.verts.map(p=>project(rotate(q,p)));
     for(const face of die.model.faces) {
       const n=rotate(q,face.normal);
       if(n[2]-.115*dot(face.normal,face.center)>.0002) drawFace(die,face,vertices,q,n,fx);
@@ -849,7 +998,7 @@ const Art=(()=>{
     if(gem.height!==Math.round(height*pixel)) gem.height=Math.round(height*pixel);
     const counts=[0,0];
     for(const die of dice) counts[die.row]++;
-    const perRow=Math.max(...counts);
+    const perRow=Math.max(1,...counts);
     const unitH=height/(counts[1]?2:1);
     const r=Math.min(width/(perRow*2.35),unitH*.36);
     dice.forEach(die=>{
@@ -858,36 +1007,27 @@ const Art=(()=>{
     });
   }
   function setup(items,animate) {
-    const next=[];
-    overflow=0;
-    const slots=items.reduce((n,d)=>n+(d.sides===100?2:1),0);
-    const perRow=slots===4 && items[1]?.sides!==100?2:3;
-    let row=0,col=0;
-    for(const [i,item] of items.entries()) {
-      const pair=Dice.faces(item);
-      // Keep percentile pairs together. Large pools still have all values in their detail sheet.
-      if(col+pair.length>perRow){row++;col=0;}
-      if(row>1){overflow=items.length-i;break;}
-      for(const f of pair) {
-        const model=mesh(f.sides), die={...f,model,row,col:col++};
-        const target=model.faces.find(face=>!face.rim && label(die,face.num)===f.label) || model.faces[0];
-        const id=next.length,old=dice[id];
-        die.to=target.q;die.front=target.id;
-        die.bottom=Math.max(...model.verts.map(p=>project(rotate(die.to,p))[1]));
-        // Start exactly where the hovering die was when the player clicked it.
-        const prior=animate && old?.model===model && old.kind===die.kind?old.pose:null;
-        die.from=prior?.q || die.to;die.initialLift=prior?.lift || 0;
-        die.leanX=die.leanY=0;
-        die.delay=id*46;die.axis=unit([.67+Math.sin(serial*1.3+id)*.23,(id%2?-1:1)*(.86+.2*Math.cos(serial)),.22*Math.cos(id+serial)]);
-        die.hits=0;next.push(die);
-      }
-    }
-    const changed=next.length!==dice.length || dice.some((d,i)=>d.model!==next[i].model || d.kind!==next[i].kind);
+    const perRow=items.length===4?2:3;
+    const next=items.slice(0,6).map(({value,sides,kept},id)=>{
+      const model=mesh(sides),old=dice[id];
+      const numbers=sides===model.type?null:Crystal.digits(sides,value,model.type);
+      const target=model.faces.find(f=>f.num && (numbers?numbers[f.num-1]:f.num)===value);
+      const prior=animate && old?.sides===sides?old.pose:null;
+      return {model,sides,kept,numbers,label:String(value),row:Math.floor(id/perRow),col:id%perRow,
+        to:target.q,front:target.id,from:prior?.q || target.q,initialLift:prior?.lift || 0,
+        bottom:Math.max(...model.verts.map(p=>project(rotate(target.q,p))[1])),
+        axis:unit([.67+Math.sin(serial*1.3+id)*.23,(id%2?-1:1)*(.86+.2*Math.cos(serial)),.22*Math.cos(id+serial)]),
+        leanX:0,leanY:0,delay:id*46,hits:0};
+    });
+    overflow=items.length-next.length;
+    const changed=next.length!==dice.length || dice.some((d,i)=>d.sides!==next[i].sides);
     dice=next;
     game.classList.toggle('multiple',dice.length>1);
     layout();
     const note=document.getElementById('faceNote');
-    note.textContent=overflow?`另有 ${overflow} 颗，点结果查看全部`:dice.length===2 && dice[0].kind==='tens'?'左为十位，右为个位　·　00 与 0 计作 100':'';
+    note.textContent=overflow?`另有 ${overflow} 颗，点结果查看全部`:'';
+    gem.dataset.models=dice.map(d=>d.model.type).join(',');
+    gem.setAttribute('aria-label',dice.length?'点击掷骰：'+dice.map(d=>'D'+d.sides).join('、'):'等待选项');
     if(changed && !animate && !still()) {
       gem.getAnimations().forEach(a=>a.cancel());
       gem.animate([{opacity:.25,transform:'translateY(5px) scale(.965)'},{opacity:1,transform:'none'}],{duration:195,easing:'cubic-bezier(.18,.72,.23,1)'});
@@ -905,8 +1045,9 @@ const Art=(()=>{
     const response=1-Math.exp(-dt/78);
     die.leanX+=(dx*follow-die.leanX)*response;
     die.leanY+=(dy*follow-die.leanY)*response;
-    const pitch=.072*Math.sin(phase*.83)*amount-die.leanY;
-    const yaw=.102*Math.sin(phase*.67+.45)*amount+die.leanX;
+    const tilt=die.model.faceted?Math.min(1,3.3/Math.sqrt(die.model.type)):1;
+    const pitch=(.072*Math.sin(phase*.83)*amount-die.leanY)*tilt;
+    const yaw=(.102*Math.sin(phase*.67+.45)*amount+die.leanX)*tilt;
     const roll=.032*Math.sin(phase*.74)*amount;
     const turn=product(rot([0,1,0],yaw),product(rot([1,0,0],pitch),rot([0,0,1],roll)));
     const q=product(turn,die.to);
@@ -926,7 +1067,8 @@ const Art=(()=>{
     const q=product(rot([-.4,.3,1],recoil*(i%2?1:-1)),spin);
     const flash=die.kept===false?0:.89*ease((t-.87)/.13);
     const sweep=-1.43+2.86*clamp((t-windup)/.62);
-    return {q,lift,drag,flash,sweep,power:.86,light:[-.56,-.74,.37]};
+    const focus=1-ease((t-windup)/.23)+ease((t-.59)/.3);
+    return {q,lift,drag,flash,sweep,focus,power:.86,light:[-.56,-.74,.37]};
   }
   function draw(elapsed=Infinity,now=performance.now(),dt=0) {
     const resting=elapsed===Infinity, reduced=still();
@@ -963,7 +1105,7 @@ const Art=(()=>{
     cancelAnimationFrame(raf);
     if(!dice.length || document.hidden) return;
     lastIdle=performance.now();draw(Infinity,lastIdle);
-    if(!still() && !document.querySelector('dialog[open]')) raf=requestAnimationFrame(idle);
+    if(dice.length && !still() && !document.querySelector('dialog[open]')) raf=requestAnimationFrame(idle);
   }
   function stop() {
     cancelAnimationFrame(raf);game.classList.remove('rolling');complete=null;Sound.stop();
@@ -1231,7 +1373,7 @@ const Art=(()=>{
         Art.reset([{sides:plan.sides,value:plan.sides}]);idleCaption('1D'+plan.sides);
       } catch(err) {
         note.textContent=err.message;note.classList.add('error');$('copyTable').hidden=true;$('choices').setAttribute('aria-invalid','true');
-        Art.reset([{sides:0,value:'?'}]);idleCaption('等待选项');$('roll').disabled=true;
+        Art.reset([]);idleCaption('等待选项');$('roll').disabled=true;
       }
     }
   }
