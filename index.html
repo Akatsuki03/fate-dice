@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#080b15">
-<meta name="description" content="命运之骰，给安科作者和跑团队伍的在线骰盘。自定义掷骰公式、D20 优劣势检定、安科选项表，结果一键复制。">
+<meta name="description" content="命运之骰，给安科作者和跑团队伍的在线骰盘。支持自定义公式、D&amp;D 优劣势、COC 7 技能检定和安科选项表，结果一键复制。">
 <title>命运之骰 · 在线掷骰</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 44'%3E%3Cpath fill='%23192043' stroke='%23d5dfff' stroke-width='2' d='M20 1 38 11V33L20 43 2 33V11ZM20 7 8 29H32ZM2 11 20 7 38 11 32 29 20 43 8 29Z'/%3E%3C/svg%3E">
 <style>
@@ -118,10 +118,27 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 kbd{font:400 12px/1.6 'Microsoft YaHei',sans-serif;color:#34466a;letter-spacing:.05em;padding:0 6px;border:1px solid #536c984f;border-radius:5px;margin-left:5px}
 #roll[aria-busy=true]{background:#b9c7e8;cursor:progress}
 #roll:active:not(:disabled){transform:translateY(1px) scale(.985)}
-.stances{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:6px;grid-column:1/-1}
+.check-rail{display:grid;grid-column:1/-1;grid-template-columns:min(34%,226px) minmax(0,1fr);align-items:center;gap:clamp(20px,3.4vw,46px)}
+.systems,.stances{display:grid;align-items:center;gap:6px;min-width:0}
+.systems{grid-template-columns:repeat(2,1fr);gap:0;background:#060b1d91;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}
+.systems button{height:46px;border-radius:12px;color:#b9c4df;font:600 15px/1 'Segoe UI',Arial,sans-serif;letter-spacing:.035em;white-space:nowrap}
+.systems button[aria-pressed=true]{background:#c4d6ff30;box-shadow:inset 0 0 0 1px #cbdcff60;color:white}
+.systems .icon{width:21px;height:22px;stroke-width:1.9}
+.stances{grid-template-columns:repeat(3,1fr)}
 .stances button{height:46px;border-radius:10px;color:#c6cee2;letter-spacing:.08em}
 .stances button[aria-pressed=true]{background:#b2c9ff20;color:#fff;box-shadow:inset 0 0 0 1px #c9d8ff45}
 .hint{font-size:15px;color:#bac5df;grid-column:1/-1;margin-top:-10px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.hint.error{color:#ffbac2}
+#cocLevels span{font:500 16px/1 'Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:0;color:#bccbf3}
+#cocLevels [aria-pressed=true] span{color:#fff}
+main[data-mode=check][data-rules=coc] .deck{column-gap:clamp(12px,1.5vw,24px);grid-template-columns:minmax(0,1fr) 28%}
+#cocFields{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(118px,.85fr);align-items:center;gap:clamp(10px,1.2vw,16px)}
+#cocName,#cocAdjust{box-sizing:border-box;min-width:0;width:100%;height:48px;font:inherit;color:var(--ink);font-size:16px;border-radius:12px;border:1px solid #c9d3fd30;background:#03071461;padding-inline:12px}
+#cocName::placeholder{font-size:14px}
+.adjustment{position:relative;min-width:0}
+.adjustment .icon{position:absolute;top:50%;right:10px;width:16px;height:16px;transform:translateY(-50%);color:var(--accent)}
+#cocAdjust{appearance:none;-webkit-appearance:none;padding-right:29px;cursor:pointer;text-align:center;text-align-last:center}
+#cocAdjust option{background:#151c31;color:var(--ink)}
 .story{display:contents;text-align:left}
 #question,#choices{padding:8px 14px;width:100%;display:block;font-size:16px;line-height:1.5;grid-column:1/-1;color:#ecefff;background:#03061755;border:1px solid var(--line);border-radius:12px}
 #question{height:46px;font-weight:500}
@@ -173,7 +190,7 @@ h3{font-size:16px;color:#eff3ff;font-weight:600;margin-bottom:4px}
 #toast{position:fixed;inset:auto 0 7%;margin:0 auto;width:fit-content;max-width:90vw;padding:10px 22px;box-shadow:0 2px 20px #0009;z-index:20;background:#eff3ff;border:0;color:#162037;border-radius:10px;font-size:15px;pointer-events:none}
 #toast:empty{display:none}
 @media (hover:hover){
-  .tools button:hover,nav button:hover,.link:hover,.stances button:hover{color:#fff}
+  .tools button:hover,nav button:hover,.link:hover,.stances button:hover,.systems button:hover{color:#fff}
   .tools button:hover,.tile:hover,.step-box button:hover:not(:disabled),#readout .copy:hover{background-color:#c6d9ff13}
   .tile:hover{color:white}.tile:hover .icon{transform:translateY(-3px)}
   #roll:hover:not(:disabled){box-shadow:0 4px 32px #91aaff30;background-color:#eef2ff;transform:translateY(-1px)}
@@ -235,6 +252,37 @@ h3{font-size:16px;color:#eff3ff;font-weight:600;margin-bottom:4px}
   main{padding-inline:9px}.deck{padding-inline:9px}.controls{gap:5px}.step-box input{width:43px}.step-box input.wide{font-size:14px}
   .note .link{font-size:13px}.hint{font-size:13px}.stances .icon{width:17px}#readout.long{font-size:17px}
 }
+/* In portrait, let the optional skill name share the system row. */
+@media (max-width:560px), (max-width:760px) and (min-height:611px), (max-width:760px) and (orientation:portrait){
+  main[data-mode=check]{--disc:clamp(90px,min(calc(100svh - 546px),83vw),425px)}
+  .check-rail{grid-template-columns:1fr;gap:10px}
+  main[data-mode=check][data-rules=coc]{--disc:clamp(105px,min(calc(100svh - 524px),83vw),425px)}
+  main[data-mode=check][data-rules=coc] .deck{display:grid;grid-template-columns:minmax(0,1fr) 38%;grid-template-areas:'system name' 'levels levels' 'hint hint' 'skill adjust' 'submit submit';align-items:center;gap:13px 10px}
+  #game[data-rules=coc] .check-rail,#cocFields{display:contents}
+  #game[data-rules=coc] .systems{grid-area:system}
+  #cocName{grid-area:name;padding-inline:8px;text-align:center}
+  #cocName,#cocAdjust{height:46px}
+  #cocAdjust{font-size:15px;padding-inline:6px 22px}.adjustment .icon{right:6px}
+  #cocLevels{grid-area:levels;gap:4px}#cocLevels button{gap:6px;letter-spacing:0}#cocLevels span{font-size:15px}
+  #game[data-rules=coc] #checkHint{grid-area:hint;margin-top:-4px;padding-bottom:10px;line-height:1.5}
+  #cocFields .step{grid-area:skill;flex-direction:row;gap:6px;letter-spacing:0;justify-content:space-between}
+  #skill{width:clamp(38px,11vw,52px);font-size:18px}
+  .adjustment{grid-area:adjust}
+  main[data-mode=check][data-rules=coc] .action{grid-area:submit}
+  .systems button{font-size:14px;gap:5px}.systems .icon{width:18px;height:19px}
+}
+@media (max-width:560px) and (max-height:735px), (max-width:760px) and (min-height:611px) and (max-height:735px){
+  main[data-mode=check]{--disc:clamp(90px,calc(100svh - 476px),301px)}
+  main[data-mode=check][data-rules=coc]{--disc:clamp(104px,calc(100svh - 457px),315px)}
+  main[data-mode=check][data-rules=coc] .deck{gap:9px 8px}
+  .check-rail{gap:6px}.systems button,.stances button{height:44px}
+  #game[data-rules=coc] #checkHint{padding-bottom:6px}
+}
+@media (max-width:393px){
+  #game[data-rules=coc] .systems .icon{display:none}
+  #cocFields .step{gap:3px;font-size:13px}#skill{width:clamp(34px,calc(25vw - 46px),46px)}
+  #cocName::placeholder{font-size:12px}#cocAdjust{font-size:14px}
+}
 /* Keep the two faces visible even on short landscape phones. */
 @media (orientation:landscape) and (max-height:610px) and (min-width:561px){
   :root{--bar:52px;--pad:clamp(9px,2vw,20px)}
@@ -252,7 +300,12 @@ h3{font-size:16px;color:#eff3ff;font-weight:600;margin-bottom:4px}
   .controls{justify-content:space-around;gap:8px}.step{flex-direction:row;font-size:14px;gap:6px;letter-spacing:0}
   .step-box{min-height:44px}.step-box input{width:45px;font-size:17px}.step-box button{height:44px}
   .action{margin:0}#roll{min-height:44px;font-size:16px}kbd{display:none}.hint{margin:0;padding:0;border:0;font-size:13px}
-  main[data-mode=check] .deck{grid-template-columns:1fr 30%}.stances{grid-column:1}.stances button{height:44px;font-size:14px}.hint{grid-column:2}
+  main[data-mode=check] .deck,main[data-mode=check][data-rules=coc] .deck{grid-template-columns:minmax(0,1fr) 27%;column-gap:12px}
+  .check-rail{grid-column:1;grid-template-columns:35% 1fr;gap:12px}.stances,.systems{gap:2px}
+  .stances button,.systems button{height:44px;gap:5px;font-size:14px;letter-spacing:0}.systems .icon{width:17px;height:18px}
+  #cocLevels span{font-size:14px}.hint{grid-column:2;line-height:1.3;text-wrap:balance}
+  #cocFields{grid-template-columns:minmax(0,1fr) auto minmax(104px,.85fr);gap:7px}
+  #cocName,#cocAdjust{height:44px;font-size:14px;padding-inline:6px}#cocAdjust{padding-right:22px}.adjustment .icon{right:6px}
   main[data-mode=anko] .deck{grid-template-columns:minmax(214px,34%) 1fr 19%;grid-template-rows:44px 46px;gap:6px 12px}
   #question{grid-area:1/1;height:44px;font-size:14px}#choices{grid-area:1/2/3/3;height:96px;font-size:14px;padding:5px 10px;resize:none}
   .note{grid-area:2/1;font-size:12px;gap:3px}.note .link{font-size:13px}main[data-mode=anko] .action{grid-area:1/3/3/4;padding:0}
@@ -261,6 +314,9 @@ h3{font-size:16px;color:#eff3ff;font-weight:600;margin-bottom:4px}
   nav button{padding-inline:7px}h1 svg{display:none}.deck{padding-inline:8px;column-gap:9px}
   .tile,.tile:last-child{font-size:13px;gap:2px}.tile .icon,.tile:last-child .icon{width:21px}#faceNote{letter-spacing:0}
   .step{gap:3px;font-size:13px}.step-box input.wide{font-size:14px}.hint{font-size:12px}#roll{font-size:15px;gap:4px}
+  .check-rail{gap:6px}.systems .icon{display:none}.systems button,.stances button{font-size:13px;gap:3px}
+  #cocFields{gap:5px;grid-template-columns:minmax(0,1fr) auto 98px}#cocName::placeholder{font-size:12px}#cocName{padding-inline:4px}
+  #skill{width:36px}
 }
 @media (prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}}
 body.instant *,body.instant :before,body.instant :after{animation:none!important;transition:none!important}
@@ -339,16 +395,39 @@ body.instant *,body.instant :before,body.instant :after{animation:none!important
     <div class="controls" id="advanced" hidden><button id="editBtn" class="link"><svg class="icon"><use href="#edit"/></svg>编辑公式</button><button id="resetBtn" class="link">恢复 1D20</button></div>
   </section>
   <section class="settings" id="check" aria-label="跑团检定设置" hidden>
-    <div class="stances" role="group" aria-label="检定方式">
-      <button data-style="high" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="m5 13 7-7 7 7m-12 5 5-5 5 5"/></svg>优势</button>
-      <button data-style="normal" aria-pressed="true"><svg class="icon"><use href="#poly"/></svg>普通</button>
-      <button data-style="low" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="m5 11 7 7 7-7M7 6l5 5 5-5"/></svg>劣势</button>
+    <div class="check-rail">
+      <div class="systems" role="group" aria-label="跑团规则">
+        <button data-system="dnd" aria-pressed="true" aria-controls="dndStyles dndFields" title="D&amp;D · D20 检定"><svg class="icon" aria-hidden="true"><use href="#poly"/></svg>D&amp;D</button>
+        <button data-system="coc" aria-pressed="false" aria-controls="cocLevels cocFields" title="克苏鲁的呼唤 · 第七版"><svg class="icon" aria-hidden="true"><use href="#d100"/></svg>COC 7</button>
+      </div>
+      <div class="stances" id="dndStyles" role="group" aria-label="D&amp;D 检定方式">
+        <button data-style="high" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 13 7-7 7 7m-12 5 5-5 5 5"/></svg>优势</button>
+        <button data-style="normal" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="#poly"/></svg>普通</button>
+        <button data-style="low" aria-pressed="false"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m5 11 7 7 7-7M7 6l5 5 5-5"/></svg>劣势</button>
+      </div>
+      <div class="stances" id="cocLevels" role="group" aria-label="COC 检定难度与目标值" hidden>
+        <button data-level="regular" aria-pressed="true">常规 <span></span></button>
+        <button data-level="hard" aria-pressed="false">困难 <span></span></button>
+        <button data-level="extreme" aria-pressed="false">极难 <span></span></button>
+      </div>
     </div>
     <p class="hint" id="checkHint">掷一颗 D20，加上修正值后与难度比较。</p>
-    <div class="controls">
+    <div class="controls" id="dndFields">
       <div class="step" data-key="dc"><label for="dc">难度</label><div class="step-box"></div></div>
       <span class="separator" aria-hidden="true"></span>
       <div class="step" data-key="bonus"><label for="bonus">修正值</label><div class="step-box"></div></div>
+    </div>
+    <div id="cocFields" hidden>
+      <input id="cocName" type="text" autocomplete="off" maxlength="18" placeholder="技能名（选填）" aria-label="技能名（选填）" title="例如：侦查、聆听、图书馆使用">
+      <div class="step" data-key="skill"><label for="skill">技能值</label><div class="step-box"></div></div>
+      <div class="adjustment">
+        <select id="cocAdjust" aria-label="奖励骰或惩罚骰">
+          <option value="2">奖励骰 ×2</option><option value="1">奖励骰 ×1</option>
+          <option value="0" selected>无奖惩</option>
+          <option value="-1">惩罚骰 ×1</option><option value="-2">惩罚骰 ×2</option>
+        </select>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </div>
     </div>
   </section>
   <section class="settings" id="anko" aria-label="安科选项表" hidden>
@@ -398,7 +477,10 @@ body.instant *,body.instant :before,body.instant :after{animation:none!important
     <label class="toggle"><input type="checkbox" id="instant">快速出结果，关闭掷骰动画</label>
     <h3>自由掷骰</h3><p>选面数、数量和修正值，再点骰子或“掷骰”。例如 2D6+3 是掷两颗六面骰后加 3。点“自定义”可以输入 1D2、1D37 或组合公式。每次最多 100 颗，每颗 2 到 10000 面。</p>
     <h3>百面骰与自定义骰</h3><p>D10 直接读 1 到 10，D100 用一颗百面骰显示 1 到 100。只有 D2 显示为硬币。输入 1D99 会得到一颗 99 面骰。超过 128 面时会简化造型，抽取范围不变。骰面显示原始点数，修正值只计入合计。点结果可看每颗骰子的点数。</p>
-    <h3>跑团检定</h3><p>普通掷一次 D20，优势掷两次取高，劣势取低。选中的骰面为 20 或 1 时，直接判大成功或大失败。其余情况加上修正值，达到难度即成功。</p>
+    <h3>D&amp;D · D20 检定</h3><p>普通掷一次 D20，优势掷两次取高，劣势取低。选中的骰面为 20 或 1 时，直接判大成功或大失败。其余情况加上修正值，达到难度即成功。</p>
+    <h3>COC 7 · 技能检定</h3><p>填入技能或属性值（1–100），再选择难度。掷一颗 D100，常规看原值，困难看一半，极难看五分之一，小数向下取整。比如侦查 65，掷出 40 属于常规成功，但过不了困难检定（≤ 32）。</p>
+    <p>01 为大成功。所选难度的目标值低于 50 时，96–100 为大失败；否则只有 100 为大失败。大成功与大失败优先判定。</p>
+    <p>奖励骰和惩罚骰先相互抵消，再选剩余数量。每颗只多掷一次十位，沿用同一个个位。奖励取较低点数，惩罚取较高点数。骰面显示最终点数，点结果可查看所有候选值。</p>
     <h3>安科推演</h3><p>每行一个选项，默认等概率。想改变概率，可以把第一行写成“1-9 遇到旅人”，第二行写成“10 巨龙现身”。这会掷 1D10，后者有十分之一的机会。点“复制选项表”可将问题、选项和当次结果一起贴到帖子里。</p>
     <h3>查看与分享</h3><p>未掷时骰子仅作展示。点结果可查看明细，点复制图标可把结果粘贴到群聊。不同访客不共享记录。</p>
     <p class="credit">音效：Kenney / Casino Audio（CC0）</p>
@@ -504,6 +586,45 @@ const Dice = (() => {
     return {raw,total,dice,formula,outcome,pass,details,text,dc};
   }
 
+  // CoC 7: rank the roll against the full skill, but test it against the chosen difficulty.
+  const cocDifficulty={regular:'常规',hard:'困难',extreme:'极难'};
+  function cocLimits(skill) {
+    if(!Number.isInteger(skill) || skill<1 || skill>100) fail('技能值应为 1 到 100 的整数。');
+    return {regular:skill,hard:Math.floor(skill/2),extreme:Math.floor(skill/5)};
+  }
+  function cocTarget(skill,difficulty) {
+    if(!Object.hasOwn(cocDifficulty,difficulty)) fail('请选择常规、困难或极难。');
+    const limits=cocLimits(skill), target=limits[difficulty];
+    // A natural 01 is critical, and 100 always fumbles, even for a skill of 100.
+    const thresholds=Object.fromEntries(Object.entries(limits).map(([k,v])=>[k,Math.max(1,Math.min(99,v))]));
+    return {limits,target,thresholds,threshold:thresholds[difficulty],fumbleAt:target<50?96:100,difficultyName:cocDifficulty[difficulty]};
+  }
+  function coc({skill,difficulty='regular',adjust=0,name=''}, random=roll) {
+    const {limits,target,threshold,fumbleAt,difficultyName}=cocTarget(skill,difficulty);
+    if(!Number.isInteger(adjust) || Math.abs(adjust)>2) fail('奖励骰或惩罚骰最多两颗。');
+    // Only the tens digit is rerolled. Compare complete 1–100 values, including 00 → 100.
+    const first=random(100), candidates=[first];
+    for(let i=0;i<Math.abs(adjust);i++) candidates.push((random(10)%10)*10+first%10 || 100);
+    const raw=adjust<0?Math.max(...candidates):Math.min(...candidates);
+    const fumble=raw>=fumbleAt, critical=raw===1;
+    const grade=critical?'大成功':fumble?'大失败':raw<=limits.extreme?'极难成功':
+      raw<=limits.hard?'困难成功':raw<=skill?'常规成功':'失败';
+    const pass=!fumble && raw<=threshold;
+    const insufficient=!pass && !fumble && raw<=skill;
+    const outcome=insufficient?'未通过':grade;
+    const requirement=`${difficultyName} ≤ ${threshold}`;
+    const kind=adjust>0?'奖励骰':'惩罚骰',pick=adjust>0?'取低':'取高';
+    const choices=adjust?`${kind}×${Math.abs(adjust)}：${candidates.join('、')}，${pick} ${raw}`:'';
+    const details=[insufficient?`仅${grade}，${difficultyName}需 ≤ ${threshold}`:requirement,
+      adjust?`${candidates.join('、')} ${pick}`:''].filter(Boolean).join(' · ');
+    const title=name.trim()?`COC 7 · ${name.trim()}`:'COC 7';
+    const verdict=insufficient?`仅${grade}，未通过${difficultyName}检定`:grade;
+    const text=[`【${title}】技能值 ${skill}，${difficultyName}检定 ≤ ${threshold}`,choices,
+      `1D100 = ${raw}，${verdict}`].filter(Boolean).join('\n');
+    return {raw,total:raw,skill,difficulty,target,threshold,grade,pass,outcome,candidates,adjust,
+      dice:[{sides:100,value:raw}],formula:'1D100',details,text};
+  }
+
   function table(input) {
     const lines = input.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
     if (!lines.length) fail('每行写一个剧情选项，至少两行。');
@@ -536,7 +657,7 @@ const Dice = (() => {
   function preview(plan) {
     return plan.parts.flatMap(({sides,n})=>Array.from({length:n||0},()=>({sides,value:sides})));
   }
-  return {roll, signed, parse, evaluate, check, table, decide, preview};
+  return {roll, signed, parse, evaluate, check, coc, cocTarget, table, decide, preview};
 })();
 
 // Kenney Casino Audio (CC0): https://kenney.nl/assets/casino-audio
@@ -1176,9 +1297,10 @@ const Art=(()=>{
     try {localStorage.setItem('fate-dice:'+key,JSON.stringify(value));}
     catch {transient=true;}
   }
-  const vals={n:1,mod:0,dc:15,bonus:0};
-  const bounds={n:[1,100],mod:[-9999,9999],dc:[1,9999],bonus:[-9999,9999]};
+  const vals={n:1,mod:0,dc:15,bonus:0,skill:65};
+  const bounds={n:[1,100],mod:[-9999,9999],dc:[1,9999],bonus:[-9999,9999],skill:[1,100]};
   let mode='free', sides=20, special=null, style='normal', busy=false, last=null;
+  let system=read('system','dnd')==='coc'?'coc':'dnd', difficulty='regular';
   let sound=read('sound',true), volume=read('volume',55);
   let log=read('log',[]);
   if(!Array.isArray(log)) log=[];
@@ -1298,15 +1420,26 @@ const Art=(()=>{
     $('tiles').append(tile);
   }
   for(const button of all('[data-style]')) button.onclick=()=>{style=button.dataset.style;reset();};
+  for(const button of all('[data-system]')) button.onclick=()=>{
+    if(system===button.dataset.system) return;
+    system=button.dataset.system;save('system',system);reset();
+  };
+  for(const button of all('[data-level]')) button.onclick=()=>{
+    difficulty=button.dataset.level;reset(true);
+  };
+  $('cocAdjust').onchange=()=>reset(true);
+  $('cocName').oninput=()=>{if(last || busy) reset(true);};
   for(const step of all('.step')) {
     const key=step.dataset.key, [min,max]=bounds[key], name=step.querySelector('label').textContent;
     const input=node('input');input.type='number';input.min=min;input.max=max;input.id=key;input.required=true;
     if(min>0) input.inputMode='numeric';
+    if(key==='skill') input.setAttribute('aria-describedby','checkHint');
     input.autocomplete='off';input.value=vals[key];
     input.addEventListener('focus',()=>input.select());
     input.addEventListener('input',()=>{
       input.classList.toggle('wide',input.value.length>3);
       if(input.validity.valid) {vals[key]=Number(input.value);reset(true);}
+      else if(key==='skill') reset(true);
     });
     input.addEventListener('blur',()=>{
       if(input.validity.valid) input.value=vals[key];
@@ -1344,6 +1477,37 @@ const Art=(()=>{
     } else out.append(node('span',text));
     if(small) out.append(node('small',small));
   }
+  function checkPreview() {
+    const coc=system==='coc',hint=$('checkHint');
+    $('game').dataset.rules=system;
+    for(const b of all('[data-system]')) b.setAttribute('aria-pressed',String(b.dataset.system===system));
+    $('dndStyles').hidden=$('dndFields').hidden=coc;
+    $('cocLevels').hidden=$('cocFields').hidden=!coc;
+    hint.classList.remove('error');
+    if(!coc) {
+      for(const b of all('[data-style]')) b.setAttribute('aria-pressed',String(b.dataset.style===style));
+      const desc={normal:'掷一颗 D20，加上修正值后与难度比较。',high:'掷两颗 D20，取较高值再加修正值。',low:'掷两颗 D20，取较低值再加修正值。'};
+      hint.textContent=desc[style];
+      Art.reset(Array.from({length:style==='normal'?1:2},()=>({sides:20,value:20})));
+      idleCaption('1D20'+Dice.signed(vals.bonus),'难度 '+vals.dc);
+      return;
+    }
+    const valid=$('skill').validity.valid,adjust=Number($('cocAdjust').value);
+    const {thresholds,threshold,difficultyName,fumbleAt}=Dice.cocTarget(vals.skill,difficulty);
+    for(const b of all('[data-level]')) {
+      b.setAttribute('aria-pressed',String(b.dataset.level===difficulty));
+      const limit=thresholds[b.dataset.level];
+      b.querySelector('span').textContent=valid?String(limit):'—';
+    }
+    Art.reset([{sides:100,value:100}]);
+    if(!valid) {
+      hint.textContent='技能值应为 1 到 100 的整数。';hint.classList.add('error');
+      $('roll').disabled=true;idleCaption('1D100','请填写技能值');return;
+    }
+    hint.textContent=adjust?`共用个位，十位多掷 ${Math.abs(adjust)} 次，取较${adjust>0?'低':'高'}点数。`:
+      `点数越低越好。01 大成功，${fumbleAt===96?'96–100':'100'} 大失败。`;
+    idleCaption('1D100',`${difficultyName} ≤ ${threshold}`);
+  }
   function reset(typing=false) {
     busy=false;last=null;$('roll').setAttribute('aria-busy','false');$('roll').disabled=false;
     for(const [key,val] of Object.entries(vals)) {
@@ -1359,11 +1523,7 @@ const Art=(()=>{
       $('simple').hidden=!!special;$('advanced').hidden=!special;
       Art.reset(Dice.preview(special || Dice.parse(currentFormula())));idleCaption(currentFormula());
     } else if(mode==='check') {
-      for(const b of all('[data-style]')) b.setAttribute('aria-pressed',String(b.dataset.style===style));
-      const desc={normal:'掷一颗 D20，加上修正值后与难度比较。',high:'掷两颗 D20，取较高值再加修正值。',low:'掷两颗 D20，取较低值再加修正值。'};
-      $('checkHint').textContent=desc[style];
-      Art.reset(Array.from({length:style==='normal'?1:2},()=>({sides:20,value:20})));
-      idleCaption('1D20'+Dice.signed(vals.bonus),'难度 '+vals.dc);
+      checkPreview();
     } else {
       const note=$('tableNote');
       try {
@@ -1385,7 +1545,9 @@ const Art=(()=>{
       const formula=result.formula.length>16?'合计':result.formula+' =';
       btn.append(formula+' ',node('b',result.total));
     } else if(mode==='check') {
-      btn.append(`${result.raw}${Dice.signed(vals.bonus)}${vals.bonus?' = '+result.total:''}　`,node('b',result.outcome,result.pass?'good':'bad'));
+      const score=system==='coc'?`${result.raw} / ${result.skill}`:
+        `${result.raw}${Dice.signed(vals.bonus)}${vals.bonus?' = '+result.total:''}`;
+      btn.append(score+'　',node('b',result.outcome,result.pass?'good':'bad'));
       $('checkHint').textContent=result.details;
     } else {
       btn.append(node('b',result.total),'　'+result.choice);
@@ -1397,13 +1559,16 @@ const Art=(()=>{
   $('copyDetail').onclick=()=>{if(last) copy(last.text);};
   function roll() {
     if(busy || $('roll').disabled) return;
-    const invalid=$(mode).querySelector('input:invalid');
+    const fields=mode==='check'?$(system+'Fields'):$(mode);
+    const invalid=fields.querySelector('input:invalid');
     if(invalid){invalid.reportValidity();return;}
     let result;
     try {
       if(mode==='free') {
         const plan=special || Dice.parse(currentFormula());
         result=Dice.evaluate(plan);
+      } else if(mode==='check' && system==='coc') {
+        result=Dice.coc({skill:vals.skill,difficulty,adjust:Number($('cocAdjust').value),name:$('cocName').value});
       } else if(mode==='check') {
         result=Dice.check(style,vals.bonus,vals.dc);
       } else {
@@ -1414,7 +1579,10 @@ const Art=(()=>{
     busy=true;last=null;$('roll').setAttribute('aria-busy','true');
     const time=new Date().toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
     log.unshift({mode,time,text:result.text});log.length=Math.min(100,log.length);save('log',log);
-    if(!Art.still()) $('readout').replaceChildren(node('small','掷骰中…'));
+    if(!Art.still()) {
+      $('readout').replaceChildren(node('small','掷骰中…'));
+      if(mode==='check') $('checkHint').textContent=system==='coc'?'正在进行百分骰检定…':'正在进行 D20 检定…';
+    }
     Art.animate(result.dice,()=>showResult(result));
   }
   $('roll').onclick=roll;$('gem').onclick=roll;
@@ -1423,9 +1591,9 @@ const Art=(()=>{
   });
   document.addEventListener('keydown',e=>{
     if(document.querySelector('dialog[open]') || e.isComposing || e.altKey || e.ctrlKey || e.metaKey) return;
-    if(e.code==='Space' && !e.target.closest('input,textarea,button,[contenteditable]')) {
+    if(e.code==='Space' && !e.target.closest('input,textarea,select,button,[contenteditable]')) {
       e.preventDefault();if(!e.repeat) roll();
-    } else if(e.key==='Enter' && e.target.matches('.step-box input') && !e.repeat) {
+    } else if(e.key==='Enter' && e.target.matches('.step-box input,#cocName') && !e.repeat) {
       e.preventDefault();roll();
     }
   });
